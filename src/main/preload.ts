@@ -1,22 +1,23 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import { Todo } from '../shared/types';
+import { IPC_CHANNELS } from '../shared/constants';
 
-// 暴露给渲染进程的 API
 contextBridge.exposeInMainWorld('electronAPI', {
-  // 获取应用版本
-  getAppVersion: () => ipcRenderer.invoke('get-app-version'),
-  
-  // 获取平台信息
-  getPlatform: () => ipcRenderer.invoke('get-platform'),
-  
-  // 可以在这里添加更多 IPC 通信方法
+  getTodos: () => ipcRenderer.invoke(IPC_CHANNELS.GET_TODOS),
+  saveTodos: (todos: Todo[]) => ipcRenderer.invoke(IPC_CHANNELS.SAVE_TODOS, todos),
+  selectDirectory: () => ipcRenderer.invoke(IPC_CHANNELS.SELECT_DIRECTORY),
+  getDataDirectory: () => ipcRenderer.invoke(IPC_CHANNELS.GET_DATA_DIRECTORY),
+  exportTodos: (todos: Todo[]) => ipcRenderer.invoke(IPC_CHANNELS.EXPORT_TODOS, todos),
 });
 
-// 类型定义，用于 TypeScript 支持
 declare global {
   interface Window {
     electronAPI: {
-      getAppVersion: () => Promise<string>;
-      getPlatform: () => Promise<string>;
+      getTodos: () => Promise<Todo[]>;
+      saveTodos: (todos: Todo[]) => Promise<boolean>;
+      selectDirectory: () => Promise<string | null>;
+      getDataDirectory: () => Promise<string>;
+      exportTodos: (todos: Todo[]) => Promise<boolean>;
     };
   }
 }

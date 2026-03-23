@@ -1,72 +1,192 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import './styles/App.css';
+import { Todo, FilterType } from '../shared/types';
+import { TodoList } from './components/TodoList';
+import { TodoDetail } from './components/TodoDetail';
+import { TodoToolbar } from './components/TodoToolbar';
 
 const App: React.FC = () => {
-  const [appVersion, setAppVersion] = useState<string>('');
-  const [platform, setPlatform] = useState<string>('');
-  const [count, setCount] = useState<number>(0);
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [selectedTodoId, setSelectedTodoId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<FilterType>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [dataDirectory, setDataDirectory] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // 获取应用信息
-    const getAppInfo = async () => {
-      try {
-        if (window.electronAPI) {
-          const version = await window.electronAPI.getAppVersion();
-          const plat = await window.electronAPI.getPlatform();
-          setAppVersion(version);
-          setPlatform(plat);
-        }
-      } catch (error) {
-        console.error('获取应用信息失败:', error);
-      }
-    };
-
-    getAppInfo();
+    loadTodos();
+    loadDataDirectory();
   }, []);
+
+  useEffect(() => {
+    if (!isLoading) {
+      saveTodos();
+    }
+  }, [todos]);
+
+  const loadTodos = async () => {
+    try {
+      const loadedTodos = await window.electronAPI.getTodos();
+      setTodos(loadedTodos);
+    } catch (error) {
+      console.error('加载待办事项失败:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const loadDataDirectory = async () => {
+    try {
+      const dir = await window.electronAPI.getDataDirectory();
+      setDataDirectory(dir);
+    } catch (error) {
+      console.error('加载数据目录失败:', error);
+    }
+  };
+
+  const saveTodos = async () => {
+    try {
+      await window.electronAPI.saveTodos(todos);
+    } catch (error) {
+      console.error('保存待办事项失败:', error);
+    }
+  };
+
+  const handleAddTodo = useCallback(() => {
+    const newTodo: Todo = {
+      id: Date.now().toString(),
+      title: '新建待办事项',
+      content: '',
+      completed: false,
+      createdAt: new Date().toISOString(),
+    };
+    setTodos(prev => [newTodo, ...prev]);
+    setSelectedTodoId(newTodo.id);
+  }, []);
+
+  const handleUpdateTodo = useCallback((id: string, updates: Partial<Todo>) => {
+    setTodos(prev =>
+      prev.map(todo =>
+        todo.id === id ? { ...todo, ...updates } : todo
+      )
+    );
+  }, []);
+
+  const handleDeleteTodo = useCallback((id: string) => {
+    setTodos(prev => prev.filter(todo => todo.id !== id));
+    if (selectedTodoId === id) {
+      setSelectedTodoId(null);
+    }
+  }, [selectedTodoId]);
+
+  const handleToggleComplete = useCallback((id: string) => {
+    setTodos(prev =>
+      prev.map(todo =>
+        todo.id === id ? { ...todo, completed: !todo.completed } : todo
+      )
+    );
+  }, []);
+
+  const handleSelectDirectory = async () => {
+    const selectedPath = await window.electronAPI.selectDirectory();
+    if (selectedPath) {
+      setDataDirectory(selectedPath);
+      await loadTodos();
+    }
+  };
+
+  const handleExport = async (exportFiltered: boolean = false) => {
+    const todosToExport = exportFiltered ? filteredTodos : todos;
+    
+    if (todosToExport.length === 0) {
+      alert('没有待办事项可导出');
+      return;
+    }
+    
+    try {
+      const success = await window.electronAPI.exportTodos(todosToExport);
+      if (success) {
+        alert(`导出成功！共导出 ${todosToExport.length} 条待办事项`);
+      } else {
+        alert('导出已取消');
+      }
+    } catch (error) {
+      console.error('导出失败:', error);
+      alert('导出失败，请重试');
+    }
+  };
+
+  const filteredTodos = useMemo(() => {
+    let result = todos;
+
+    if (filter === 'active') {
+      result = result.filter(t => !t.completed);
+    } else if (filter === 'completed') {
+      result = result.filter(t => t.completed);
+    }
+
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      result = result.filter(t =>
+        t.title.toLowerCase().includes(query)
+      );
+    }
+
+    return result;
+  }, [todos, filter, searchQuery]);
+
+  const selectedTodo = useMemo(() =>
+    todos.find(t => t.id === selectedTodoId) || null,
+    [todos, selectedTodoId]
+  );
+
+  const stats = useMemo(() => ({
+    total: todos.length,
+    completed: todos.filter(t => t.completed).length,
+    active: todos.filter(t => !t.completed).length,
+  }), [todos]);
+
+  if (isLoading) {
+    return <div className="app-loading">加载中...</div>;
+  }
 
   return (
     <div className="app">
-      <header className="app-header">
-        <h1>Electron + React 应用</h1>
-        <div className="app-info">
-          <p>版本: {appVersion || '加载中...'}</p>
-          <p>平台: {platform || '加载中...'}</p>
+      <div className="app-sidebar">
+        <TodoToolbar
+          filter={filter}
+          onFilterChange={setFilter}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onAdd={handleAddTodo}
+          onExport={handleExport}
+          stats={stats}
+          filteredCount={filteredTodos.length}
+        />
+        <TodoList
+          todos={filteredTodos}
+          selectedId={selectedTodoId}
+          onSelect={setSelectedTodoId}
+          onToggleComplete={handleToggleComplete}
+          onDelete={handleDeleteTodo}
+        />
+        <div className="app-footer">
+          <button
+            className="btn-text"
+            onClick={handleSelectDirectory}
+            title={dataDirectory}
+          >
+            存储目录: {dataDirectory}
+          </button>
         </div>
-      </header>
-
-      <main className="app-main">
-        <div className="card">
-          <h2>欢迎使用 Electron React 脚手架</h2>
-          <p>
-            这是一个使用 Electron 和 React 构建的桌面应用程序。
-          </p>
-          
-          <div className="counter-section">
-            <p>点击次数: <strong>{count}</strong></p>
-            <button 
-              className="btn-primary"
-              onClick={() => setCount(count + 1)}
-            >
-              点击我
-            </button>
-          </div>
-        </div>
-
-        <div className="features">
-          <h3>功能特性</h3>
-          <ul>
-            <li>React 18 支持</li>
-            <li>TypeScript 支持</li>
-            <li>热重载开发环境</li>
-            <li>IPC 通信示例</li>
-            <li>跨平台打包支持</li>
-          </ul>
-        </div>
-      </main>
-
-      <footer className="app-footer">
-        <p>Built with Electron + React</p>
-      </footer>
+      </div>
+      <div className="app-main">
+        <TodoDetail
+          todo={selectedTodo}
+          onUpdate={handleUpdateTodo}
+          onDelete={handleDeleteTodo}
+        />
+      </div>
     </div>
   );
 };

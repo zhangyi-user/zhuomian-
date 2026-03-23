@@ -4,10 +4,12 @@
   "description": "Electron + React 桌面应用脚手架",
   "main": "dist/main.js",
   "scripts": {
-    "dev": "npm run build:renderer && concurrently \"npm run dev:renderer\" \"npm run dev:main\"",
+    "dev": "npm run build:preload && npm run build:renderer && concurrently \"npm run dev:renderer\" \"npm run dev:main\" \"npm run dev:preload\"",
     "dev:main": "webpack --config webpack.main.config.js --mode development --watch",
+    "dev:preload": "webpack --config webpack.preload.config.js --mode development --watch",
     "dev:renderer": "webpack serve --config webpack.renderer.config.js --mode development",
-    "build": "npm run build:main && npm run build:renderer",
+    "build": "npm run build:preload && npm run build:main && npm run build:renderer",
+    "build:preload": "webpack --config webpack.preload.config.js --mode production",
     "build:main": "webpack --config webpack.main.config.js --mode production",
     "build:renderer": "webpack --config webpack.renderer.config.js --mode production",
     "start": "electron .",
@@ -44,6 +46,7 @@
     "webpack-dev-server": "^4.15.0"
   },
   "dependencies": {
+    "electron-store": "^11.0.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },
