@@ -1,198 +1,485 @@
-.app {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #333;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-/* 头部样式 */
-.app-header {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  padding: 20px 40px;
-  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #f5f5f5;
+}
+
+.app-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  font-size: 16px;
+  color: #666;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app-sidebar {
+  width: 350px;
+  min-width: 300px;
+  background: #fff;
+  border-right: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+  background: #fafafa;
+  overflow: hidden;
+}
+
+.app-footer {
+  padding: 8px 16px;
+  border-top: 1px solid #e0e0e0;
+  background: #f8f9fa;
+}
+
+/* Toolbar Styles */
+.todo-toolbar {
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.toolbar-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 16px;
 }
 
-.app-header h1 {
-  font-size: 24px;
+.toolbar-header h1 {
+  font-size: 20px;
   font-weight: 600;
   color: #333;
-  margin: 0;
 }
 
-.app-info {
-  text-align: right;
+.toolbar-search {
+  margin-bottom: 12px;
 }
 
-.app-info p {
-  margin: 4px 0;
+.search-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
   font-size: 14px;
-  color: #666;
+  outline: none;
+  transition: border-color 0.2s;
 }
 
-/* 主内容区 */
-.app-main {
+.search-input:focus {
+  border-color: #4a90d9;
+}
+
+.toolbar-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filter-btn {
   flex: 1;
-  padding: 40px;
+  padding: 6px 8px;
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-btn:hover {
+  background: #f5f5f5;
+}
+
+.filter-btn.active {
+  background: #4a90d9;
+  color: #fff;
+  border-color: #4a90d9;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.export-dropdown {
+  position: relative;
+}
+
+.export-options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 100;
+  min-width: 150px;
+}
+
+.export-option {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: #fff;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.export-option:hover {
+  background: #f5f5f5;
+}
+
+.export-option:first-child {
+  border-radius: 4px 4px 0 0;
+}
+
+.export-option:last-child {
+  border-radius: 0 0 4px 4px;
+}
+
+/* Todo List Styles */
+.todo-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.todo-list-empty {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 30px;
-}
-
-/* 卡片样式 */
-.card {
-  background: white;
-  border-radius: 16px;
-  padding: 40px;
-  max-width: 600px;
-  width: 100%;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  justify-content: center;
+  color: #999;
+  padding: 40px 20px;
   text-align: center;
 }
 
-.card h2 {
-  font-size: 28px;
-  margin-bottom: 16px;
-  color: #333;
+.todo-list-empty p {
+  margin-bottom: 8px;
 }
 
-.card p {
-  font-size: 16px;
-  color: #666;
-  line-height: 1.6;
-  margin-bottom: 24px;
+.empty-hint {
+  font-size: 12px;
+  color: #bbb;
 }
 
-/* 计数器区域 */
-.counter-section {
-  background: #f8f9fa;
-  border-radius: 12px;
-  padding: 24px;
-  margin-top: 20px;
-}
-
-.counter-section p {
-  margin-bottom: 16px;
-  font-size: 18px;
-}
-
-.counter-section strong {
-  color: #667eea;
-  font-size: 24px;
-}
-
-/* 按钮样式 */
-.btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
-  padding: 12px 32px;
-  font-size: 16px;
-  border-radius: 8px;
+.todo-item {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  margin-bottom: 4px;
+  border-radius: 6px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background 0.2s;
+  border: 1px solid transparent;
+}
+
+.todo-item:hover {
+  background: #f5f5f5;
+}
+
+.todo-item.selected {
+  background: #e3f2fd;
+  border-color: #4a90d9;
+}
+
+.todo-item.completed .todo-title {
+  text-decoration: line-through;
+  color: #999;
+}
+
+.todo-item-content {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.todo-checkbox {
+  width: 18px;
+  height: 18px;
+  margin-right: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.todo-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.todo-title {
+  font-size: 14px;
   font-weight: 500;
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
-}
-
-.btn-primary:active {
-  transform: translateY(0);
-}
-
-/* 功能特性 */
-.features {
-  background: white;
-  border-radius: 16px;
-  padding: 30px 40px;
-  max-width: 600px;
-  width: 100%;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-}
-
-.features h3 {
-  font-size: 20px;
-  margin-bottom: 20px;
   color: #333;
-  text-align: center;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.features ul {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+.todo-meta {
+  font-size: 11px;
+  color: #999;
+}
+
+.has-content {
+  margin-left: 8px;
+  color: #4a90d9;
+}
+
+.btn-delete {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: #999;
+  font-size: 18px;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: all 0.2s;
+}
+
+.todo-item:hover .btn-delete {
+  opacity: 1;
+}
+
+.btn-delete:hover {
+  background: #ffebee;
+  color: #d32f2f;
+}
+
+/* Todo Detail Styles */
+.todo-detail {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.todo-detail-empty {
+  align-items: center;
+  justify-content: center;
+  background: #fafafa;
+}
+
+.empty-content {
+  text-align: center;
+  color: #999;
+}
+
+.empty-content h2 {
+  font-size: 18px;
+  margin-bottom: 8px;
+  color: #666;
+}
+
+.detail-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.detail-actions {
+  display: flex;
   gap: 12px;
 }
 
-.features li {
+.detail-form {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.title-input {
+  width: 100%;
   padding: 12px 16px;
-  background: #f8f9fa;
+  font-size: 18px;
+  font-weight: 500;
+  border: 1px solid #e0e0e0;
   border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.title-input:focus {
+  border-color: #4a90d9;
+}
+
+.content-textarea {
+  width: 100%;
+  padding: 16px;
   font-size: 14px;
-  color: #555;
-  text-align: center;
-  transition: all 0.2s ease;
+  line-height: 1.6;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  resize: vertical;
+  min-height: 200px;
+  outline: none;
+  transition: border-color 0.2s;
+  font-family: inherit;
 }
 
-.features li:hover {
-  background: #e9ecef;
-  transform: translateX(4px);
+.content-textarea:focus {
+  border-color: #4a90d9;
 }
 
-.features li::before {
-  content: "✓ ";
-  color: #667eea;
-  font-weight: bold;
+.detail-meta {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid #e0e0e0;
 }
 
-/* 页脚 */
-.app-footer {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  padding: 20px;
-  text-align: center;
-  box-shadow: 0 -2px 20px rgba(0, 0, 0, 0.1);
+.detail-meta p {
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 4px;
 }
 
-.app-footer p {
-  margin: 0;
+/* Button Styles */
+.btn-primary {
+  padding: 8px 16px;
+  background: #4a90d9;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
   font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover {
+  background: #357abd;
+}
+
+.btn-secondary {
+  padding: 6px 12px;
+  background: #fff;
+  color: #666;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  background: #f5f5f5;
+}
+
+.btn-danger {
+  padding: 8px 16px;
+  background: #fff;
+  color: #d32f2f;
+  border: 1px solid #ffcdd2;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-danger:hover {
+  background: #ffebee;
+}
+
+.btn-status {
+  padding: 8px 16px;
+  background: #fff;
+  color: #666;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-status:hover {
+  background: #f5f5f5;
+}
+
+.btn-status.completed {
+  background: #e8f5e9;
+  color: #2e7d32;
+  border-color: #a5d6a7;
+}
+
+.btn-text {
+  width: 100%;
+  padding: 4px 8px;
+  background: transparent;
+  border: none;
+  color: #999;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-text:hover {
   color: #666;
 }
 
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .app-header {
-    flex-direction: column;
-    gap: 16px;
-    text-align: center;
-  }
+/* Scrollbar Styles */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
 
-  .app-info {
-    text-align: center;
-  }
+::-webkit-scrollbar-track {
+  background: transparent;
+}
 
-  .app-main {
-    padding: 20px;
-  }
+::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 3px;
+}
 
-  .card {
-    padding: 24px;
-  }
-
-  .card h2 {
-    font-size: 22px;
-  }
-
-  .features ul {
-    grid-template-columns: 1fr;
-  }
+::-webkit-scrollbar-thumb:hover {
+  background: #aaa;
 }
